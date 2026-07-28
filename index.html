@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Print.Label — этикетки WB и Ozon</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.12.1/dist/JsBarcode.all.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <style>
+    :root{--p:#7149f5;--ink:#25252c;--muted:#858590;--line:#e7e7eb}
+    *{box-sizing:border-box}body{margin:0;background:#fafafa;color:var(--ink);font-family:Arial,sans-serif}
+    .app{max-width:1220px;margin:auto;padding:0 32px}.top{height:74px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+    .brand{font-weight:800;font-size:21px}.logo{display:inline-grid;place-items:center;width:27px;height:27px;margin-right:9px;border-radius:7px;background:var(--p);color:#fff}
+    .local{font-size:12px;color:var(--muted)}.local i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#32b972;margin-right:7px}
+    .hero{padding:48px 0 35px;display:flex;justify-content:space-between;align-items:center}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--p);font-weight:700}
+    h1{font-size:43px;letter-spacing:-2px;margin:16px 0}.hero p{color:var(--muted);line-height:1.55}.format{border:1px solid #dcd4ff;border-radius:15px;padding:19px 25px;text-align:center}.format small{display:block;color:#aaa;letter-spacing:1px}.format b{font-size:25px}
+    .toolbar{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:18px}.tabs,.downloads{display:flex;gap:9px;flex-wrap:wrap}
+    button,.upload{border:1px solid var(--line);background:#fff;border-radius:9px;padding:12px 16px;font-weight:700;font-size:12px;cursor:pointer}.tab.active{background:#292733;color:#fff}.tab.ozon.active{background:#1769dc}.download{color:#5d45cc}.download.primary,.print{background:var(--p);color:#fff;border-color:var(--p)}.upload input{display:none}
+    .grid{display:grid;grid-template-columns:1.55fr 1fr;gap:18px}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.head{padding:22px 24px;display:flex;justify-content:space-between;align-items:center}.head h2{font-size:17px;margin:0 0 6px}.head p{font-size:12px;color:var(--muted);margin:0}
+    table{width:calc(100% - 30px);margin:0 15px;border-collapse:collapse;font-size:12px}th{font-size:10px;color:#92939c;text-align:left;text-transform:uppercase;padding:11px 7px;border-block:1px solid var(--line)}td{padding:8px 4px;border-bottom:1px solid #eee}td input{width:100%;border:1px solid transparent;border-radius:5px;padding:9px 7px;background:transparent}td input:focus{outline:2px solid #dcd4ff}.bad{background:#fff0f2!important;border-color:#e45d6b!important}.copies{max-width:60px}.remove{border:0;padding:4px;color:#aaa}.add{border:0;color:var(--p);margin:14px 20px}
+    .tip{margin:4px 24px 24px;padding:13px;background:#faf8ff;color:#777;border-radius:8px;font-size:11px;line-height:1.5}.preview{background:#292832;color:#fff}.preview .head p{color:#aaa}.canvas{min-height:355px;background:#373640;padding:28px;display:flex;justify-content:center}.stack{width:270px}.label{width:270px;min-height:151px;background:#fff;color:#111;padding:10px 12px;margin-bottom:8px}.label svg{max-width:100%;height:75px}.name{font-size:10px;line-height:1.25;margin:2px 0 7px}.bottom{display:flex;justify-content:space-between;align-items:flex-end;font-size:9px}.bottom b:last-child{font-size:19px}.foot{padding:19px 23px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#bbb}.status.badtext{color:#ff929b}.print:disabled{opacity:.45;cursor:not-allowed}
+    footer{display:flex;justify-content:space-between;color:#999;font-size:11px;padding:25px 2px}
+    @media(max-width:850px){.app{padding:0 16px}.grid{grid-template-columns:1fr}.hero h1{font-size:34px}.format{display:none}.toolbar{display:block}.downloads{margin-top:10px}.head{align-items:flex-start;gap:10px;flex-wrap:wrap}.tablebox{overflow:auto}table{min-width:650px}}
+    @page{size:58mm 40mm;margin:0}@media print{.top,.hero,.toolbar,.data,footer,.preview .head,.foot{display:none!important}.app{padding:0}.grid{display:block}.preview{border:0;background:#fff}.canvas{background:#fff;padding:0;display:block}.stack{width:58mm}.label{width:58mm;height:40mm;min-height:40mm;margin:0;padding:3mm;page-break-after:always}.label svg{height:18mm}.bottom{font-size:7pt}.name{font-size:7pt}}
+  </style>
+</head>
+<body>
+<main class="app">
+  <header class="top"><div class="brand"><span class="logo">P</span>Print.Label</div><div class="local"><i></i>Данные остаются на устройстве</div></header>
+  <section class="hero"><div><div class="eyebrow">ГЕНЕРАТОР ЭТИКЕТОК</div><h1>Печать без лишних шагов.</h1><p>Скачайте шаблон, заполните Excel и загрузите обратно.<br>Этикетки готовы для принтера 58 × 40 мм.</p></div><div class="format"><small>ФОРМАТ</small><b>58 × 40</b> мм</div></section>
+  <div class="toolbar"><div class="tabs"><button class="tab active" data-market="wb">WB&nbsp; Wildberries</button><button class="tab ozon" data-market="ozon">Ozon</button></div><div class="downloads"><button class="download" id="template">↓ Скачать шаблон Excel</button><button class="download primary" id="archive">↓ Скачать архив ШК</button></div></div>
+  <section class="grid">
+    <div class="panel data"><div class="head"><div><h2>Данные товаров</h2><p>Загрузите заполненный шаблон Excel / CSV</p></div><label class="upload">↑ Загрузить файл<input id="file" type="file" accept=".xlsx,.xls,.csv,.tsv"></label></div><div class="tablebox"><table><thead><tr id="headers"></tr></thead><tbody id="rows"></tbody></table></div><button class="add" id="add">＋ Добавить строку</button><div class="tip"><b>Проверка ШК</b><br>13 цифр проверяются по контрольной сумме EAN‑13. Баркоды с буквами печатаются как Code 128. Поле «Копии» определяет количество этикеток.</div></div>
+    <aside class="panel preview"><div class="head"><div><h2>Предпросмотр</h2><p>Настоящие штрихкоды, 58 × 40 мм</p></div><span id="count">0 шт.</span></div><div class="canvas"><div class="stack" id="preview"></div></div><div class="foot"><span class="status" id="status">Готово</span><button class="print" id="print">Печать / PDF →</button></div></aside>
+  </section>
+  <footer><span>Print.Label</span><span>EAN‑13 + Code 128</span><span>WB и Ozon</span></footer>
+</main>
+<script>
+const samples={
+ wb:[{article:'WD0008.A7738',barcode:'2046194277161',detail:'T.33 Н (2)',packer:'2',copies:1},{article:'WD0008.A7739',barcode:'2046194277162',detail:'T.34 Н (2)',packer:'1',copies:1}],
+ ozon:[{article:'VI0019.A4234(OZ)',barcode:'OZN849311575',detail:'Табличка, ИНФОМАТ, декор на стену с приколом, 14см х 20см',packer:'1',copies:1}]
+};let market='wb',data=JSON.parse(localStorage.getItem('labels-wb')||'null')||samples.wb;
+const $=s=>document.querySelector(s), headers=$('#headers'),body=$('#rows'),preview=$('#preview'),status=$('#status');
+function ean(v){if(!/^\d{13}$/.test(v))return false;let d=[...v].map(Number),s=d.slice(0,12).reduce((a,x,i)=>a+x*(i%2?3:1),0);return(10-s%10)%10===d[12]}
+function invalid(r){return /^\d{13}$/.test(r.barcode)&&!ean(r.barcode)}
+function expanded(){return data.flatMap(r=>Array.from({length:Math.max(1,+r.copies||1)},()=>r)).filter(r=>r.article||r.barcode)}
+function persist(){localStorage.setItem('labels-'+market,JSON.stringify(data))}
+function render(){
+ const hs=market==='wb'?['#','Артикул','Баркод','Размер','Упаковщик','Копии','']:['#','Артикул','Баркод','Наименование','Упаковщик','Копии',''];headers.innerHTML=hs.map(x=>`<th>${x}</th>`).join('');
+ body.innerHTML=data.map((r,i)=>`<tr><td>${String(i+1).padStart(2,'0')}</td><td><input data-i="${i}" data-k="article" value="${esc(r.article)}"></td><td><input class="${invalid(r)?'bad':''}" data-i="${i}" data-k="barcode" value="${esc(r.barcode)}"></td><td><input data-i="${i}" data-k="detail" value="${esc(r.detail)}"></td><td><input data-i="${i}" data-k="packer" value="${esc(r.packer)}"></td><td><input class="copies" type="number" min="1" data-i="${i}" data-k="copies" value="${r.copies||1}"></td><td><button class="remove" data-remove="${i}">×</button></td></tr>`).join('');
+ preview.innerHTML='';expanded().slice(0,2).forEach(r=>preview.appendChild(makeLabel(r)));let bad=data.filter(invalid).length;$('#count').textContent=expanded().length+' шт.';status.textContent=bad?`Ошибок EAN‑13: ${bad}`:`Готово к печати: ${expanded().length}`;status.classList.toggle('badtext',!!bad);$('#print').disabled=!!bad||!expanded().length;persist()
+}
+function esc(v){return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function makeBarcode(value){let svg=document.createElementNS('http://www.w3.org/2000/svg','svg');try{JsBarcode(svg,value,{format:ean(value)?'EAN13':'CODE128',displayValue:true,height:58,fontSize:15,margin:0,width:ean(value)?1.45:1.15})}catch{svg.outerHTML='<div>Некорректный штрихкод</div>'}return svg}
+function makeLabel(r){let el=document.createElement('div');el.className='label';el.appendChild(makeBarcode(r.barcode));if(market==='ozon'){let n=document.createElement('div');n.className='name';n.textContent=r.detail;el.appendChild(n)}let b=document.createElement('div');b.className='bottom';b.innerHTML=`<span>Артикул: <b>${esc(r.article)}</b>${market==='wb'?`<br>Размер: <b>${esc(r.detail)}</b>`:''}</span><b>${esc(r.packer)}</b>`;el.appendChild(b);return el}
+body.addEventListener('input',e=>{let i=e.target.dataset.i,k=e.target.dataset.k;if(i===undefined)return;data[i][k]=k==='copies'?Math.max(1,+e.target.value||1):e.target.value;render()});body.addEventListener('click',e=>{if(e.target.dataset.remove!==undefined){data.splice(+e.target.dataset.remove,1);render()}});
+$('#add').onclick=()=>{data.push({article:'',barcode:'',detail:'',packer:'',copies:1});render()};document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{market=b.dataset.market;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));data=JSON.parse(localStorage.getItem('labels-'+market)||'null')||samples[market];render()});
+$('#template').onclick=()=>{let rows=market==='wb'?[['Артикул','Баркод','Размер','Упаковщик','Копии'],['WD0008.A7738','2046194277161','T.33 Н (2)','2',1]]:[['Артикул','Баркод','Наименование','Упаковщик','Копии'],['VI0019.A4234(OZ)','OZN849311575','Табличка, ИНФОМАТ, декор на стену с приколом, 14см х 20см','1',1]];let ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,market==='wb'?'Wildberries':'Ozon');XLSX.writeFile(wb,`шаблон-${market}.xlsx`)};
+$('#file').onchange=async e=>{let f=e.target.files[0];if(!f)return;let wb=XLSX.read(await f.arrayBuffer()),matrix=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});if(/артикул|barcode|баркод/i.test((matrix[0]||[]).join(' ')))matrix.shift();data=matrix.filter(r=>r.some(Boolean)).map(r=>({article:String(r[0]||''),barcode:String(r[1]||''),detail:String(r[2]||''),packer:String(r[3]||''),copies:Math.max(1,+r[4]||1)}));render()};
+$('#archive').onclick=async()=>{let zip=new JSZip(),folder=zip.folder('штрихкоды');expanded().forEach((r,i)=>folder.file(`этикетка-${String(i+1).padStart(3,'0')}.svg`,new XMLSerializer().serializeToString(makeBarcode(r.barcode))));let rows=[market==='wb'?['Артикул','Баркод','Размер','Упаковщик','Копии']:['Артикул','Баркод','Наименование','Упаковщик','Копии'],...data.map(r=>[r.article,r.barcode,r.detail,r.packer,r.copies])];zip.file(`данные-${market}.csv`,rows.map(r=>r.map(x=>`"${String(x).replaceAll('"','""')}"`).join(';')).join('\n'));let blob=await zip.generateAsync({type:'blob'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`архив-шк-${market}.zip`;a.click();URL.revokeObjectURL(a.href)};
+$('#print').onclick=()=>window.print();render();
+</script>
+</body>
+</html>
